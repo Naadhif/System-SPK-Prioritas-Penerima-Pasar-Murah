@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPK Prioritas Pasar Murah – SAW &amp; TOPSIS</title>
+<style>
+:root{--bg:#eef2f1;--panel:#fff;--ink:#17302e;--mute:#5c6f6d;--line:#d5dfdd;--acc:#0e6b66;--acc2:#c9791b;--up:#1a7f4b;--down:#b3402a;--bar:#bfe0dc}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a19;--panel:#172625;--ink:#e3efed;--mute:#93aaa7;--line:#2a3f3d;--acc:#4fc3bb;--acc2:#e9a14f;--up:#5ccf93;--down:#f08a74;--bar:#245451}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{padding:28px 24px 8px;max-width:1280px;margin:auto}
+h1{font:600 26px/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:760px}
+main{max-width:1280px;margin:auto;padding:16px 24px 48px;display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.side{position:sticky;top:12px}
+@media(max-width:940px){.side{position:static}}
+h2{font:600 16px Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:5px 10px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.crit{padding:9px 0;border-top:1px solid var(--line)}
+.crit:first-of-type{border-top:0}
+.row1{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13.5px}
+.row1 .nm{flex:1;font-weight:500}
+.row1 select{font-size:12px;padding:2px 4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px}
+.val{font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right;color:var(--acc)}
+.lock{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:3px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0 0}
+.total{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px;margin-top:6px;font-weight:600}
+.alpha{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font:600 22px Georgia,serif;color:var(--acc)}
+.stat span{font-size:12.5px;color:var(--mute)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:12.5px;color:var(--mute);border-bottom:2px solid var(--line)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child{font-weight:700;color:var(--acc);text-align:center}
+.cs{position:relative;min-width:140px;text-align:right}
+.cs i{position:absolute;left:0;top:20%;bottom:20%;background:var(--bar);border-radius:3px;z-index:0;transition:width .25s}
+.cs span{position:relative;z-index:1}
+.d{font-size:12px;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--down)}.eq{color:var(--mute);font-weight:400}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bar);margin-left:4px}
+details{margin-top:16px}
+summary{cursor:pointer;font:600 16px Georgia,serif}
+.data input{width:92px;padding:3px 5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;text-align:right;font:inherit;font-size:13px}
+.data input.est{border-color:var(--acc2);background:color-mix(in srgb,var(--acc2) 12%,var(--panel))}
+.note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.note b{color:var(--acc2)}
+.hint{font-size:13px;margin-top:12px;color:var(--mute)}
+.locked{opacity:.4;pointer-events:none;filter:grayscale(1);user-select:none}
+.up1{max-width:1280px;margin:8px auto 0;padding:0 24px}
+.drop{border:2px dashed var(--acc);border-radius:10px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--panel)}
+.drop.over{background:var(--bar)}
+.drop p{margin:0;flex:1;min-width:240px}
+.drop small{color:var(--mute);display:block}
+.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.pri:hover{color:var(--bg);opacity:.9}
+.msg{margin:10px 0 0;font-size:13.5px}.msg.err{color:var(--down)}.msg.ok{color:var(--up)}
+.km{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px}
+.km label{display:flex;gap:6px;align-items:center;cursor:pointer;font-weight:500}
+.km select{font:inherit;font-size:13px;padding:2px 4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px}
+.kt td,.kt th{padding:4px 8px}
+
+header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+#theme{white-space:nowrap;margin-top:4px;padding:7px 12px;border-radius:20px;font-weight:600}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 16px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;align-items:center}
+.flow button{border-radius:20px;padding:4px 12px}
+.flow button.skip{opacity:.5;text-decoration:line-through}
+.flow em{color:var(--mute);font-style:normal}
+.stage{margin-bottom:14px;scroll-margin-top:12px}
+.sh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.sh h2{margin:0}
+.sn{width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.fx{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:14px/1.7 "Cambria Math",Georgia,serif;margin:8px 0;overflow-x:auto}
+.mxs{max-height:340px;overflow:auto}
+.dt td:nth-child(2),.dt th:nth-child(2){text-align:right}
+.dt td:first-child{font-weight:500;color:inherit;text-align:left}
+.dt th:first-child{text-align:left}
+.dt tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.bars .b{display:grid;grid-template-columns:minmax(110px,170px) 1fr 62px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bars .b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bars i{display:block;height:14px;background:var(--acc);border-radius:3px;opacity:.85}
+.chips span{display:inline-block;padding:2px 9px;margin:2px;border:1px solid var(--line);border-radius:12px;font-size:12.5px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:10px 0}
+svg text{fill:var(--mute);font-size:11px}
+.exsel{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13.5px}
+.exsel select{font:inherit;padding:3px 6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px}
+
+html{scroll-behavior:smooth}
+#home{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+#home .hero{display:grid;grid-template-columns:1fr 420px;height:100vh;min-height:640px;background:#0a2a26;color:#eaf6f3}
+#home .art{position:relative;overflow:hidden;background:#cdb98f}
+#home .art svg.bg{position:absolute;inset:0;width:100%;height:100%;transition:filter .4s}
+:root[data-theme="dark"] #home .art svg.bg{filter:brightness(.5) saturate(.85) hue-rotate(-8deg)}
+#home .art::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,transparent 40%,rgba(5,30,26,.45) 100%);pointer-events:none}
+#home .brand{position:absolute;top:18px;left:18px;z-index:2;background:#0e6b66;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#home .brand b{font:800 28px/1 "Arial Black",sans-serif;border:3px solid #fff;padding:4px 7px}
+#home .brand span{font-size:13px;line-height:1.25;font-weight:600}
+#home .count{position:absolute;left:22px;bottom:20px;z-index:2;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#home .count b{font:800 40px/1 "Arial Black",sans-serif}
+#home .count small{display:block;font-size:13px;font-weight:700;margin-top:4px;max-width:260px}
+#home .count .pb{height:6px;width:260px;background:rgba(255,255,255,.35);border-radius:3px;margin-top:8px;overflow:hidden}
+#home .count .pb i{display:block;height:100%;width:0;background:#7fe0b4;transition:width 1.3s ease-out}
+#home .chips2{position:absolute;top:18px;right:20px;z-index:2;display:flex;gap:14px}
+#home .chips2 div{width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:#0e6b66;color:#fff;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#home aside{display:flex;flex-direction:column;background:#0b3a35;overflow-y:auto}
+:root[data-theme="dark"] #home aside{background:#071f1c}
+#home .tb{display:flex;border-bottom:1px solid rgba(255,255,255,.15)}
+#home .tb button{flex:1;border:0;border-radius:0;color:#eaf6f3;padding:14px;font-weight:700;background:transparent}
+#home .tb button:hover{background:rgba(255,255,255,.08);color:#fff}
+#home .tb .go{background:#0e8a7f;flex:1.4}
+#home .body{padding:30px 34px 26px;flex:1}
+#home .hero h1{font:800 42px/1 "Arial Black","Segoe UI",sans-serif;text-transform:uppercase;margin:0 0 12px;letter-spacing:-.5px}
+#home .sub2{color:#8fd3c4;font-size:15px;margin:0 0 14px;font-weight:600}
+#home .hero p{color:#c9e3de;margin:0 0 18px;font-size:14.5px}
+#home .hero ol{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid rgba(255,255,255,.15)}
+#home .hero li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:14px;align-items:baseline}
+#home .hero li b{color:#7fe0b4;min-width:18px}
+#home .cta{display:block;width:100%;padding:14px;font:700 15px inherit;font-family:inherit;background:#12a596;color:#fff;border:0;border-radius:3px;cursor:pointer;margin-bottom:10px}
+#home .cta:hover{background:#17bfae;color:#fff}
+#home .cta.alt{background:transparent;border:1px solid rgba(255,255,255,.45)}
+#home .cta.alt:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+#home .fine{font-size:12px;color:#8fb5ae;margin:14px 0 0}
+#home :focus-visible{outline:2px solid #7fe0b4;outline-offset:2px}
+@media(max-width:900px){#home .hero{grid-template-columns:1fr;grid-template-rows:42vh auto;height:auto}#home .hero h1{font-size:32px}#home .chips2{display:none}}
+
+#home .lpnav{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 20px;overflow-x:auto}
+#home .lpnav a{color:var(--ink);text-decoration:none;padding:15px 12px;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+#home .lpnav a:hover{color:var(--acc);border-color:var(--acc)}
+#home .lpnav .sp{flex:1}
+#home .lpnav button{white-space:nowrap}
+#home .lpnav .go2{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+#home .sec{max-width:1100px;margin:0 auto;padding:76px 24px;scroll-margin-top:50px}
+#home .band{background:var(--panel);box-shadow:0 0 0 100vmax var(--panel);clip-path:inset(0 -100vmax);border-block:1px solid var(--line)}#home{overflow-x:clip}
+#home .sec h2{font:800 27px/1.15 "Arial Black","Segoe UI",sans-serif;text-transform:uppercase;text-align:center;margin:0 0 10px;letter-spacing:-.3px}
+#home .lead{text-align:center;color:var(--mute);max-width:700px;margin:0 auto 38px}
+#home .feat3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+#home .feat3 div{display:flex;gap:14px}
+#home .feat3 i{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);color:var(--acc);display:grid;place-items:center;font:800 18px "Arial Black",sans-serif;font-style:normal}
+#home .feat3 b{display:block;margin-bottom:3px}
+#home .feat3 span,#home .two p,#home .stp p{color:var(--mute);font-size:14.5px}
+#home .two{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+#home .two h3,#home .stp h3{font:700 20px/1.25 Georgia,serif;margin:0 0 10px}
+#home .two p{margin:0 0 12px}
+#home .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+#home .stats4 div{border-top:3px solid var(--acc);padding:12px 4px}
+#home .stats4 b{display:block;font:800 30px/1.1 "Arial Black",sans-serif;color:var(--acc)}
+#home .stats4 span{font-size:13px;color:var(--mute)}
+#home figure{margin:0}
+#home .pic{display:block;width:100%;aspect-ratio:3/2;padding:0;border:0;border-radius:3px;overflow:hidden;position:relative;cursor:pointer;background:var(--line)}
+#home .pic svg,#home .pic img{width:100%;height:100%;object-fit:cover;display:block}
+#home .pic::after{content:"Klik untuk mengganti dengan foto Anda";position:absolute;left:0;right:0;bottom:0;padding:7px 10px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));opacity:0;transition:opacity .2s;text-align:left}
+#home .pic:hover::after,#home .pic:focus-visible::after{opacity:1}
+#home figcaption{font-size:13px;margin-top:8px;color:var(--mute)}
+#home figcaption b{color:var(--ink);display:block;font-size:14px}
+#home .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#home .stp{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding:34px 0;border-top:1px solid var(--line)}
+#home .stp:first-of-type{border-top:0}
+#home .stp:nth-of-type(even) .vis{order:2}
+#home .vis{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:22px 24px}
+#home .vis .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--bg);font-weight:800;margin-bottom:10px}
+#home .vis code{display:block;font:14px/1.7 "Cambria Math",Georgia,serif;white-space:pre-wrap}
+#home .vis em{display:block;font-style:normal;font-weight:700;color:var(--acc);margin-top:8px}
+#home .res{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+#home .podium{margin:0;padding:0;list-style:none}
+#home .podium li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+#home .podium b{font:800 22px "Arial Black",sans-serif;color:var(--acc)}
+#home .cta2{background:#0e6b66;color:#fff;text-align:center;padding:60px 24px}
+#home .cta2 h2{color:#fff;font:800 27px/1.15 "Arial Black","Segoe UI",sans-serif;text-transform:uppercase;margin:0 0 10px}
+#home .cta2 p{color:#cfe9e5;max-width:600px;margin:0 auto 24px}
+#home .cta2 button{background:#fff;color:#0e6b66;border:0;padding:13px 26px;font-weight:700;font-size:15px;margin:4px}
+#home .cta2 button.alt{background:transparent;color:#fff;border:1px solid #fff}
+#home footer{padding:26px 24px;text-align:center;font-size:13px;color:var(--mute)}
+@media(max-width:900px){#home .feat3,#home .two,#home .stp,#home .res{grid-template-columns:1fr}#home .gal{grid-template-columns:1fr 1fr}#home .stats4{grid-template-columns:1fr 1fr}#home .stp:nth-of-type(even) .vis{order:0}#home .sec{padding:52px 20px}}
+@media(max-width:560px){#home .gal{grid-template-columns:1fr}}
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a19;--panel:#172625;--ink:#e3efed;--mute:#93aaa7;--line:#2a3f3d;--acc:#4fc3bb;--acc2:#e9a14f;--up:#5ccf93;--down:#f08a74;--bar:#245451}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--panel)}
+#home .lpnav{top:env(safe-area-inset-top,0px)}
+#home .hero{height:100vh;height:100svh}
+main>*{min-width:0}
+.tpl{margin-top:12px;display:none;min-width:0;max-width:100%}
+.tpl.on{display:block}
+.tpl pre{margin:0 0 8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:12px;overflow:auto;max-height:200px;white-space:pre}
+@media(max-width:700px){
+ header{flex-direction:column;gap:10px;padding:20px 16px 4px}
+ header h1{font-size:22px}
+ .up1{padding:0 16px}
+ main{padding:12px 16px 40px;grid-template-columns:minmax(0,1fr)}
+ .stats{grid-template-columns:1fr 1fr}
+ .row1{flex-wrap:wrap}
+ .row1 .nm{flex-basis:100%}
+ .val{margin-left:auto}
+ .kpi{grid-template-columns:1fr 1fr}
+ .panel{padding:14px}
+ .bars .b{grid-template-columns:minmax(80px,120px) 1fr 54px}
+ .tabs button{padding:9px 12px}
+ th,td{padding:7px 6px}
+ #home .lpnav{padding:0 10px}
+ #home .lpnav a{padding:14px 9px}
+ #home .lpnav #theme3{display:none}
+ #home .body{padding:24px 20px 20px}
+ #home .stats4 b{font-size:24px}
+}
+
+#home .art{background:linear-gradient(155deg,#0e6b66,#0a2a26 70%);display:flex;flex-direction:column;justify-content:flex-end}
+#home .art::after{display:none}
+:root[data-theme="dark"] #home .art{background:linear-gradient(155deg,#0b4a46,#06191a 70%)}
+#home .heroinfo{position:relative;z-index:2;padding:0 28px 28px}
+#home .heroinfo .count{position:static;text-shadow:none}
+#home .heroinfo .count b{font-size:72px}
+#home .heroinfo .count small{font-size:15px;max-width:340px}
+#home .heroinfo .count .pb{width:340px;max-width:100%}
+#home .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px;max-width:560px}
+#home .facts b{display:block;font:800 26px/1 "Arial Black",sans-serif;color:#fff}
+#home .facts span{font-size:12.5px;color:#bfe3dc}
+#home .one{max-width:760px;margin:0 auto}
+#home .one h3{font:700 20px/1.25 Georgia,serif;margin:0 0 10px}
+#home .one p{color:var(--mute);font-size:15px;margin:0 0 12px}
+#home .indg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+#home .ic{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg)}
+#home .ic b{display:block;font-size:14.5px;margin:8px 0 4px}
+#home .ic p{margin:0;font-size:13.5px;color:var(--mute)}
+#home .tg{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--bar);color:var(--ink)}
+#home .tg.c{background:var(--acc2);color:#fff}
+@media(max-width:900px){#home .indg{grid-template-columns:1fr 1fr}#home .heroinfo .count b{font-size:48px}#home .art{min-height:280px}#home .facts{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){#home .indg{grid-template-columns:1fr}#home .facts{grid-template-columns:1fr 1fr}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem('spk-theme')}catch(e){}if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
+</head>
+<body>
+<div id="home">
+<div class="hero">
+<div class="art">
+<div class="brand"><b>SPK</b><span>Prioritas<br>Pasar Murah</span></div>
+<div class="chips2"><div>K-Means</div><div>SAW &amp;<br>TOPSIS</div></div>
+<div class="heroinfo">
+<div class="count"><b><span id="cnum">0</span>/38</b><small>provinsi masuk klaster Prioritas Tinggi pada penelitian ini</small><div class="pb"><i id="cbar"></i></div></div>
+<div class="facts"><div><b>38</b><span>provinsi</span></div><div><b>8</b><span>indikator</span></div><div><b>3</b><span>klaster</span></div><div><b>2</b><span>metode peringkat</span></div></div>
+</div>
+</div>
+<aside>
+<div class="tb"><button id="theme2" type="button" aria-label="Ganti tema"></button><button class="go" id="goTop" type="button">Mulai analisis</button></div>
+<div class="body">
+<h1>Siapa yang paling butuh pasar murah?</h1>
+<div class="sub2">Dataset Sosio-Ekonomi Indonesia 2024</div>
+<p>Sistem pendukung keputusan untuk menyaring wilayah penerima program pasar murah. Data 38 provinsi dikelompokkan dengan K-Means, lalu wilayah paling rentan diperingkat dengan SAW dan TOPSIS. Anda yang menentukan bobot tiap indikator.</p>
+<ol>
+<li><b>1</b>Unggah dataset indikator wilayah</li>
+<li><b>2</b>K-Means mengelompokkan wilayah</li>
+<li><b>3</b>Geser bobot kriteria SAW dan TOPSIS</li>
+<li><b>4</b>Baca peringkat dan tahap perhitungannya</li>
+</ol>
+<button class="cta" id="goMain" type="button">Mulai analisis</button>
+<button class="cta alt" id="goSample" type="button">Coba dengan contoh data</button>
+<p class="fine">Hasil berupa penyaringan prioritas tingkat provinsi, bukan penetapan kelayakan rumah tangga. Berdasarkan artikel “Integrasi K-Means, SAW, dan TOPSIS untuk Prioritas Penerima Pasar Murah”, Universitas Negeri Makassar.</p>
+</div>
+</aside>
+</div>
+
+<nav class="lpnav" id="lpnav"><a href="#latar">Latar belakang</a><a href="#indikator">Indikator</a><a href="#tahapan">Tahapan</a><a href="#temuan">Temuan</a><span class="sp"></span><button id="theme3" type="button" aria-label="Ganti tema"></button><button class="go2" id="goNav" type="button">Mulai analisis</button></nav>
+<section class="sec"><div class="feat3">
+<div><i>D</i><p style="margin:0"><b>Berbasis data</b><span>Delapan indikator sosial-ekonomi dari 38 provinsi menggantikan penilaian yang hanya berdasarkan perkiraan.</span></p></div>
+<div><i>T</i><p style="margin:0"><b>Dapat ditelusuri</b><span>Setiap angka punya rumus dan contoh hitung, dari praproses sampai peringkat akhir.</span></p></div>
+<div><i>B</i><p style="margin:0"><b>Bobot bisa digeser</b><span>Ubah penekanan kriteria dengan slider dan lihat langsung wilayah mana yang naik atau turun.</span></p></div>
+</div></section>
+<section class="sec band" id="latar"><h2>Latar belakang</h2><p class="lead">Mengapa penentuan wilayah sasaran pasar murah perlu didukung data.</p>
+<div class="one"><div><h3>Kemiskinan tidak hanya soal pendapatan</h3>
+<p>Kemiskinan bersifat multidimensi: mencakup keterbatasan pendidikan, kesehatan, kesempatan kerja, dan daya beli rumah tangga. Badan Pusat Statistik mencatat 25,22 juta penduduk miskin pada Maret 2024 (9,03% dari total penduduk), dengan tingkat yang berbeda nyata antarprovinsi.</p>
+<p>Pasar murah dipakai untuk menjaga keterjangkauan kebutuhan pokok, terutama bagi kelompok yang rentan terhadap kenaikan harga pangan. Di lapangan, kegiatan semacam ini umumnya melibatkan pedagang dan pelaku UMKM lokal.</p>
+<p>Efektivitasnya bergantung pada ketepatan sasaran. Bila wilayah dipilih kurang tepat, bantuan bisa tidak sampai ke daerah yang paling membutuhkan.</p></div></div>
+<div class="stats4"><div><b>25,22 jt</b><span>penduduk miskin, Maret 2024</span></div><div><b>9,03%</b><span>dari total penduduk</span></div><div><b>38</b><span>provinsi dianalisis</span></div><div><b>8</b><span>indikator kesejahteraan</span></div></div></section>
+<section class="sec"><div class="one"><div><h3>Celah yang dijawab penelitian ini</h3>
+<p>Penelitian terdahulu umumnya membahas pengelompokan kemiskinan atau pemeringkatan penerima bantuan secara terpisah, pada unit analisis dan kriteria yang berbeda.</p>
+<p>Artikel ini menggabungkan keduanya: wilayah dikelompokkan dengan K-Means, kandidat prioritas diperingkat paralel dengan SAW dan TOPSIS, lalu keselarasan hasilnya diukur dengan korelasi Spearman sebelum dibuat skor gabungan.</p></div></div></section>
+<section class="sec band" id="indikator"><h2>Delapan indikator yang dipakai</h2><p class="lead">Seluruhnya dipilih karena berkaitan langsung dengan kerentanan ekonomi masyarakat. Jenis Manfaat berarti makin besar makin baik, Biaya berarti makin kecil makin baik. Jenis ini bisa diubah di dalam sistem.</p><div class="indg"><div class="ic"><span class="tg c">Biaya</span><b>Persentase penduduk miskin (%)</b><p>Makin tinggi, makin rentan. Dipakai sebagai kriteria biaya.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>PDRB</b><p>Ukuran besarnya kegiatan ekonomi wilayah.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>Angka harapan hidup laki-laki (tahun)</b><p>Gambaran kualitas kesehatan penduduk laki-laki.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>Angka harapan hidup perempuan (tahun)</b><p>Gambaran kualitas kesehatan penduduk perempuan.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>Rata-rata lama sekolah (tahun)</b><p>Gambaran capaian pendidikan penduduk.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>Pengeluaran per kapita (ribu rupiah/tahun)</b><p>Gambaran daya beli rumah tangga.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>TPAK laki-laki (%)</b><p>Tingkat partisipasi angkatan kerja laki-laki.</p></div><div class="ic"><span class="tg ">Manfaat</span><b>TPAK perempuan (%)</b><p>Tingkat partisipasi angkatan kerja perempuan.</p></div></div></section>
+<section class="sec" id="tahapan"><h2>Tahapan menentukan prioritas</h2><p class="lead">Delapan langkah dari data mentah sampai daftar prioritas. Semua langkah ini dihitung ulang di dalam sistem.</p><div class="stp"><div class="vis"><span class="n">1</span><code>38 provinsi × 8 indikator</code><em>Semua indikator dipilih karena langsung terkait kerentanan ekonomi.</em></div><div><h3>Kumpulkan dataset</h3><p>Data berasal dari Dataset Sosio-Ekonomi Indonesia 2024 (38 provinsi) dan diverifikasi silang dengan publikasi BPS. Ada delapan indikator: persentase penduduk miskin, PDRB, angka harapan hidup laki-laki dan perempuan, rata-rata lama sekolah, pengeluaran per kapita, serta TPAK laki-laki dan perempuan.</p></div></div><div class="stp"><div class="vis"><span class="n">2</span><code>x′ = (x − min) / (maks − min)</code><em>Skala seragam sebelum dikelompokkan.</em></div><div><h3>Bersihkan dan normalisasi</h3><p>Data dicek dari nilai kosong dan duplikat. Nilai ekstrem ditangani dengan batas IQR (winsorization); pada penelitian ini DKI Jakarta dan Kalimantan Timur terdeteksi pada PDRB. Seluruh indikator lalu diubah ke skala 0–1 agar satuan besar tidak mendominasi.</p></div></div><div class="stp"><div class="vis"><span class="n">3</span><code>K = 3 · Silhouette 0,512</code><em>K-Means++ konvergen pada iterasi ke-17.</em></div><div><h3>Kelompokkan dengan K-Means</h3><p>Jumlah klaster dipilih dengan metode Elbow dan Silhouette. Hasilnya tiga klaster. Klaster diberi label Prioritas Tinggi, Sedang, atau Rendah menurut rata-rata kemiskinan, pengeluaran, dan lama sekolahnya.</p></div></div><div class="stp"><div class="vis"><span class="n">4</span><code>11 dari 38 provinsi</code><em>Label bersifat relatif terhadap 38 provinsi.</em></div><div><h3>Saring kandidat</h3><p>Hanya provinsi di klaster Prioritas Tinggi yang dilanjutkan ke pemeringkatan. Klaster ini punya kemiskinan rata-rata tertinggi (23,17%) serta pengeluaran dan lama sekolah terendah.</p></div></div><div class="stp"><div class="vis"><span class="n">5</span><code>V = Σ ( w × r )</code><em>Artikel memakai bobot sama rata 1/8. Di sistem ini bobot bisa Anda geser.</em></div><div><h3>Beri nilai dengan SAW</h3><p>Setiap indikator dinormalisasi: kriteria manfaat dibagi nilai maksimum, kriteria biaya (persentase miskin) memakai nilai minimum dibagi nilai. Kemudian dikalikan bobot dan dijumlahkan. Nilai V terendah berarti paling rentan.</p></div></div><div class="stp"><div class="vis"><span class="n">6</span><code>CC = D⁻ / ( D⁺ + D⁻ )</code><em>Dihitung paralel dengan SAW memakai bobot yang sama.</em></div><div><h3>Beri nilai dengan TOPSIS</h3><p>Setiap provinsi diukur jaraknya ke kondisi ideal sejahtera (D⁺) dan ke kondisi terburuk (D⁻). Nilai kedekatan CC yang kecil berarti jauh dari ideal sehingga diprioritaskan.</p></div></div><div class="stp"><div class="vis"><span class="n">7</span><code>CS = α·V + (1 − α)·CC</code><em>Pada artikel r_s = 1,000.</em></div><div><h3>Samakan dua peringkat</h3><p>Kesesuaian peringkat SAW dan TOPSIS diukur dengan korelasi Spearman (ambang konsisten r_s ≥ 0,80). Setelah itu dibuat skor gabungan dengan parameter α = 0,5. Uji sensitivitas α dari 0 sampai 1 tidak mengubah urutan.</p></div></div><div class="stp"><div class="vis"><span class="n">8</span><code>Papua Pegunungan · Papua Tengah · Papua Selatan</code><em>Tiga prioritas teratas pada artikel.</em></div><div><h3>Baca daftar prioritas</h3><p>Provinsi diurutkan menurut skor gabungan terendah. Daftar ini adalah penyaringan wilayah untuk membantu perencanaan, bukan keputusan kelayakan tiap rumah tangga.</p></div></div></section>
+<section class="sec band" id="temuan"><h2>Temuan penelitian</h2><p class="lead">Hasil yang dilaporkan artikel pada Dataset Sosio-Ekonomi Indonesia 2024.</p>
+<div class="res"><div class="stats4" style="grid-template-columns:1fr 1fr;margin-top:0"><div><b>3</b><span>klaster, Silhouette 0,512</span></div><div><b>11</b><span>provinsi Prioritas Tinggi</span></div><div><b>1,000</b><span>korelasi Spearman SAW–TOPSIS</span></div><div><b>0,5</b><span>nilai α skor gabungan</span></div></div>
+<div><h3 style="font:700 18px Georgia,serif;margin:0 0 6px">Tiga prioritas teratas</h3><ol class="podium"><li><b>1</b><span>Papua Pegunungan</span><span>CS 0,195</span></li><li><b>2</b><span>Papua Tengah</span><span>CS 0,211</span></li><li><b>3</b><span>Papua Selatan</span><span>CS 0,228</span></li></ol>
+<p style="color:var(--mute);font-size:14px;margin:14px 0 0">Hasil ini berlaku pada tingkat provinsi. Penelitian lanjutan perlu data rumah tangga yang lebih rinci, uji sensitivitas bobot kriteria, dan perbandingan dengan data penerima program yang sebenarnya.</p></div></div></section>
+<section class="cta2"><h2>Coba menghitung sendiri</h2><p>Unggah dataset Anda atau pakai contoh data, lalu geser bobot kriteria dan amati perubahan peringkat.</p><button id="goEnd" type="button">Mulai analisis</button><button class="alt" id="goEnd2" type="button">Coba dengan contoh data</button></section>
+<footer>Berdasarkan artikel “Integrasi K-Means, SAW, dan TOPSIS untuk Prioritas Penerima Pasar Murah” oleh Muhammad Naadhif Ihdar dan Febry Aulia Utami Ahmad, Jurusan Teknik Komputer dan Informatika, Universitas Negeri Makassar. Jurnal SNATI Vol. 3 No. 2 (2024).</footer>
+</div>
+<div id="app" hidden>
+<header>
+<div><h1>Prioritas Penerima Pasar Murah</h1>
+<p>Unggah dataset indikator wilayah, lalu atur bobot kriteria dengan slider. Dashboard menampilkan setiap tahap perhitungan: praproses, K-Means, SAW, TOPSIS, dan rekonsiliasi.</p></div>
+<div style="display:flex;gap:8px"><button id="homeBtn" type="button" style="padding:7px 12px;border-radius:20px;font-weight:600">← Beranda</button><button id="theme" type="button" aria-label="Ganti tema"></button></div>
+</header>
+<div class="up1"><div class="drop" id="drop">
+<p><b>Langkah 1. Unggah dataset</b><small>Format CSV, TSV, atau XLSX. Kolom pertama berisi nama wilayah, kolom berikutnya berisi angka indikator (satu kolom = satu kriteria). Baris pertama adalah judul kolom.</small><span class="msg" id="msg"></span></p>
+<div class="tpl" id="tplBox" style="flex:1 1 100%"><pre id="tplPre"></pre><button type="button" id="tplCopy">Salin template</button></div>
+<input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden>
+<button class="pri" onclick="file.click()">Pilih file</button>
+<button id="sample">Pakai contoh data</button>
+<button id="tpl" type="button">Lihat template CSV</button>
+</div></div>
+<main id="main" class="locked">
+<aside class="panel side">
+<h2>Langkah 2. Bobot kriteria</h2>
+<p class="sub">Geser satu slider, bobot lainnya menyesuaikan agar total tetap 100%. Kunci kriteria untuk menahan nilainya.</p>
+<div class="presets" id="presets"></div>
+<div id="sliders"><p class="sub">Slider muncul setelah dataset diunggah.</p></div>
+<div class="total"><span>Total bobot</span><span id="total">100%</span></div>
+<div class="alpha">
+<div class="row1"><span class="nm">Bobot α (SAW vs TOPSIS)</span><span class="val" id="aval">0,50</span></div>
+<input type="range" id="alpha" min="0" max="100" value="50" aria-label="Alpha">
+<p class="sub" style="margin:4px 0 0">CS = α·V<sub>SAW</sub> + (1−α)·CC<sub>TOPSIS</sub>. α=1 hanya SAW, α=0 hanya TOPSIS.</p>
+</div>
+<div class="km" id="km"></div>
+</aside>
+<section>
+<nav class="tabs" id="tabs"><button class="on" data-tab="dash">Dashboard</button><button data-tab="rank">Peringkat</button><button data-tab="data">Data &amp; K-Means</button></nav>
+<div id="tab-dash"><div id="dash"></div></div>
+<div id="tab-rank" hidden><div class="panel">
+<div class="stats">
+<div class="stat"><b id="sTop">–</b><span>Prioritas 1 saat ini</span></div>
+<div class="stat"><b id="sRs">–</b><span>Korelasi Spearman SAW vs TOPSIS</span></div>
+<div class="stat"><b id="sChg">–</b><span>Wilayah berubah peringkat dibanding bobot sama rata</span></div>
+</div>
+<h2>Daftar prioritas akhir <span id="cnt" class="sub"></span></h2>
+<p class="sub">Skor lebih rendah berarti lebih rentan, sehingga mendapat prioritas lebih tinggi. Panah menunjukkan perubahan dari bobot sama rata (α = 0,5).</p>
+<div class="wrap"><table>
+<thead><tr><th>Prioritas</th><th>Wilayah</th><th>Skor SAW (V)</th><th>Peringkat SAW</th><th>CC TOPSIS</th><th>Peringkat TOPSIS</th><th>Skor gabungan (CS)</th><th>Perubahan</th></tr></thead>
+<tbody id="res"></tbody></table></div>
+<p class="hint" id="verdict"></p>
+</div>
+</div>
+<div id="tab-data" hidden><div class="panel" id="kpanel" hidden>
+<h2>Hasil K-Means</h2>
+<p class="sub">Data dibersihkan (winsorization IQR) lalu dinormalisasi Min-Max sebelum klasterisasi. Hanya klaster “Prioritas Tinggi” yang diperingkat.</p>
+<div class="wrap"><table class="kt"><thead id="kh"></thead><tbody id="kb"></tbody></table></div>
+<div class="wrap" style="margin-top:12px"><table class="kt"><thead><tr><th>K</th><th>WCSS</th><th>Silhouette</th></tr></thead><tbody id="ke"></tbody></table></div>
+</div>
+<div class="panel" style="margin-top:20px">
+<details class="data"><summary>Data indikator (bisa diedit)</summary>
+<p class="note">Ubah angka di sini dan hasil langsung dihitung ulang. Atur juga jenis kriteria (Manfaat/Biaya) di panel bobot.</p>
+<div class="wrap"><table><thead id="dh"></thead><tbody id="db"></tbody></table></div></details>
+</div>
+<div class="panel" style="margin-top:20px">
+<h2>Cara kerja singkat</h2>
+<p class="sub" style="margin-bottom:0">K-Means++ dijalankan 10 kali dan diambil WCSS terkecil. Klaster dengan skor kerentanan rata-rata tertinggi diberi label Prioritas Tinggi. SAW: manfaat r = x/max, biaya r = min/x, V = Σ w·r. TOPSIS: normalisasi vektor, dibobot, CC = D⁻/(D⁺+D⁻). Peringkat 1 = nilai terendah. Hasil adalah penyaringan wilayah, bukan penetapan kelayakan rumah tangga.</p>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let ds=null,types=[],w=[],lock=[],alpha=.5,useKM=false,K=3,cl=null,base=null,cand=[];
+const f=(x,d=3)=>x.toFixed(d).replace(".",",");
+const SAMPLE=`Provinsi,Persentase penduduk miskin (%),PDRB (miliar Rp),Harapan hidup laki-laki (th),Harapan hidup perempuan (th),Rata-rata lama sekolah (th),Pengeluaran per kapita (rb Rp),TPAK laki-laki (%),TPAK perempuan (%)
+Papua Pegunungan,32.74,26694.10,62.0,66.0,3.82,5740,92,88
+Papua Tengah,32.39,174892.87,65.5,69.7,5.54,7624,85,80
+Papua Selatan,30.21,40000,65.9,69.7,6.8,8000,80.5,70
+Papua,26.03,150000,66.0,70.0,7.7,8900,80,72
+Papua Barat,21.70,88000,65.5,69.5,8.1,9900,77,56
+Nusa Tenggara Timur,19.96,145000,65.6,69.8,7.9,8900,82.5,72
+Maluku,17.34,55000,66.0,70.2,9.9,8900,77,55
+Gorontalo,15.31,46000,66.2,70.3,8.4,9900,80,53
+Sulawesi Barat,11.47,52000,64.9,69.0,8.1,9500,83,63
+Aceh,14.59,239563.28,66.9,70.9,9.74,10785,79.6,49.5
+Maluku Utara,6.87,80000,67.0,70.9,9.3,9900,82,62`;
+
+/* ---------- unggah & parsing ---------- */
+function num(v){if(v==null)return NaN;let s=String(v).trim().replace(/[%\s]/g,"");if(!s)return NaN;
+ const c=s.lastIndexOf(","),d=s.lastIndexOf(".");
+ if(c>=0&&d>=0)s=c>d?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
+ else if(c>=0)s=(s.match(/,/g).length>1||/,\d{3}$/.test(s)&&s.length>5)?s.replace(/,/g,""):s.replace(",",".");
+ return /^-?\d*\.?\d+(e-?\d+)?$/i.test(s)?parseFloat(s):NaN}
+function splitCSV(t){const first=t.split(/\r?\n/)[0];const sep=[";","\t",","].map(x=>[x,first.split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ return t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const o=[];let q=false,cur="";for(const ch of l){if(ch=='"')q=!q;else if(ch==sep&&!q){o.push(cur);cur=""}else cur+=ch}o.push(cur);return o})}
+function fromRows(rows){
+ if(rows.length<4)throw "Dataset terlalu kecil. Minimal 3 baris data.";
+ const hdr=rows[0].map(x=>String(x??"").trim()),body=rows.slice(1).filter(r=>r.some(x=>String(x??"").trim()));
+ const ncol=hdr.length,isNum=j=>body.filter(r=>!isNaN(num(r[j]))).length>=body.length*.8;
+ let nameCol=[...Array(ncol).keys()].find(j=>!isNum(j));if(nameCol==null)nameCol=0;
+ const cols=[...Array(ncol).keys()].filter(j=>j!==nameCol&&isNum(j)&&!/^(no|id|nomor|kode)$/i.test(hdr[j]));
+ if(cols.length<2)throw "Butuh minimal 2 kolom indikator berisi angka.";
+ const keep=body.filter(r=>cols.every(j=>!isNaN(num(r[j]))));
+ if(keep.length<3)throw "Kurang dari 3 baris yang seluruh kolom angkanya valid.";
+ return{names:keep.map(r=>String(r[nameCol]).trim()),cols:cols.map(j=>hdr[j]||"Kriteria "+(j+1)),X:keep.map(r=>cols.map(j=>num(r[j]))),skipped:body.length-keep.length};
+}
+function loadText(t,label){try{start(fromRows(splitCSV(t)),label)}catch(e){fail(e)}}
+function fail(e){$("msg").className="msg err";$("msg").textContent=typeof e=="string"?e:"Gagal membaca file: "+e.message}
+function readFile(file){
+ if(!file)return;
+ if(/\.xlsx?$/i.test(file.name)){
+  const go=()=>{const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"});start(fromRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""})),file.name)}catch(x){fail(x)}};r.readAsArrayBuffer(file)};
+  if(window.XLSX)return go();
+  const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=go;s.onerror=()=>fail("Pembaca XLSX butuh internet. Simpan file sebagai CSV lalu unggah lagi.");document.head.appendChild(s);
+ }else{const r=new FileReader();r.onload=e=>loadText(e.target.result,file.name);r.readAsText(file)}
+}
+$("file").onchange=e=>readFile(e.target.files[0]);
+$("sample").onclick=()=>loadText(SAMPLE,"contoh data (11 provinsi, sebagian nilai estimasi)");
+$("tpl").onclick=()=>{$("tplPre").textContent=SAMPLE;$("tplBox").classList.toggle("on")};
+$("tplCopy").onclick=()=>{const t=$("tplCopy");const done=()=>t.textContent="Tersalin";try{navigator.clipboard.writeText(SAMPLE).then(done,()=>{const r=document.createRange();r.selectNodeContents($("tplPre"));getSelection().removeAllRanges();getSelection().addRange(r);t.textContent="Teks terpilih, salin manual"})}catch(e){t.textContent="Salin manual dari kotak"}};
+const dz=$("drop");["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>readFile(e.dataTransfer.files[0]));
+
+function start(d,label){
+ ds=d;const m=d.cols.length;
+ types=d.cols.map(c=>/miskin|kemiskinan|pengangguran|stunting|gizi buruk|biaya|inflasi|kematian/i.test(c)?"cost":"benefit");
+ w=Array(m).fill(100/m);lock=Array(m).fill(false);alpha=.5;$("alpha").value=50;$("aval").textContent="0,50";
+ useKM=d.names.length>=15;K=3;
+ $("msg").className="msg ok";$("msg").textContent=`✓ ${label}: ${d.names.length} wilayah, ${m} kriteria`+(d.skipped?` (${d.skipped} baris dilewati karena angka tidak lengkap)`:"")+". Bobot sekarang bisa diatur.";
+ $("main").classList.remove("locked");
+ buildSliders();buildData();buildPresets();recluster(true);sync();
+ $("main").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- K-Means ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function prep(X){const n=X.length,m=X[0].length;const Z=X.map(r=>r.slice());
+ for(let j=0;j<m;j++){const c=X.map(r=>r[j]).sort((a,b)=>a-b),q=p=>{const i=(n-1)*p,l=Math.floor(i);return c[l]+(c[Math.min(l+1,n-1)]-c[l])*(i-l)};
+  const iq=q(.75)-q(.25),lo=q(.25)-1.5*iq,hi=q(.75)+1.5*iq;
+  Z.forEach(r=>r[j]=Math.min(hi,Math.max(lo,r[j])));
+  const mn=Math.min(...Z.map(r=>r[j])),mx=Math.max(...Z.map(r=>r[j]));Z.forEach(r=>r[j]=mx>mn?(r[j]-mn)/(mx-mn):0)}
+ return Z}
+const d2=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);
+function kmeans(Z,k,seed){const n=Z.length;let best=null;
+ for(let t=0;t<10;t++){const R=rng(seed+t*17);let C=[Z[Math.floor(R()*n)].slice()];
+  while(C.length<k){const D=Z.map(z=>Math.min(...C.map(c=>d2(z,c)))),S=D.reduce((a,b)=>a+b,0);let r=R()*S,i=0;while(i<n-1&&(r-=D[i])>0)i++;C.push(Z[i].slice())}
+  let lab=Array(n).fill(-1);
+  for(let it=0;it<100;it++){let ch=false;
+   Z.forEach((z,i)=>{let b=0,bd=1e9;C.forEach((c,q)=>{const d=d2(z,c);if(d<bd){bd=d;b=q}});if(lab[i]!==b){lab[i]=b;ch=true}});
+   if(!ch)break;
+   C=C.map((c,q)=>{const mem=Z.filter((_,i)=>lab[i]===q);return mem.length?c.map((_,j)=>mem.reduce((s,z)=>s+z[j],0)/mem.length):c})}
+  const wc=Z.reduce((s,z,i)=>s+d2(z,C[lab[i]]),0);
+  if(!best||wc<best.wc)best={lab,C,wc}}
+ return best}
+function sil(Z,lab,k){if(k<2)return null;const n=Z.length;let tot=0;
+ for(let i=0;i<n;i++){const sm=Array(k).fill(0),ct=Array(k).fill(0);
+  for(let j=0;j<n;j++)if(j!==i){sm[lab[j]]+=Math.sqrt(d2(Z[i],Z[j]));ct[lab[j]]++}
+  const own=lab[i];if(ct[own]===0)continue;const a=sm[own]/ct[own];let b=1e9;
+  for(let q=0;q<k;q++)if(q!==own&&ct[q])b=Math.min(b,sm[q]/ct[q]);tot+=(b-a)/Math.max(a,b)}
+ return tot/n}
+function recluster(fresh){
+ if(!useKM||!ds){cl=null;return}
+ const Z=prep(ds.X),n=Z.length,maxK=Math.min(7,n-1),ev=[];
+ for(let k=1;k<=maxK;k++){const r=kmeans(Z,k,42);ev.push({k,wc:r.wc,s:sil(Z,r.lab,k),r})}
+ if(fresh){const b=ev.filter(e=>e.s!=null).sort((a,b)=>b.s-a.s)[0];K=b?b.k:3}
+ K=Math.min(K,maxK);const r=ev[K-1].r;
+ // skor kerentanan per klaster: biaya tinggi & manfaat rendah = rentan
+ const vul=Z.map(z=>z.reduce((s,x,j)=>s+(types[j]==="cost"?x:1-x),0)/z.length);
+ const cv=Array.from({length:K},(_,q)=>{const ix=r.lab.map((l,i)=>l===q?i:-1).filter(i=>i>=0);return{q,ix,v:ix.length?ix.reduce((s,i)=>s+vul[i],0)/ix.length:-1}}).sort((a,b)=>b.v-a.v);
+ cv.forEach((c,o)=>c.label=o===0?"Prioritas Tinggi":o===K-1?"Prioritas Rendah":"Prioritas Sedang");
+ cl={ev,cv,lab:r.lab,recK:fresh?K:null}
+}
+
+/* ---------- SAW + TOPSIS ---------- */
+function calc(X,w,a){
+ const n=X.length,m=w.length,col=j=>X.map(r=>r[j]);
+ const mx=w.map((_,j)=>Math.max(...col(j))),mn=w.map((_,j)=>Math.min(...col(j)));
+ const rm=X.map(r=>r.map((x,j)=>types[j]==="cost"?(x>0?mn[j]/x:0):(mx[j]>0?x/mx[j]:0)));
+ const V=rm.map(r=>r.reduce((s,x,j)=>s+w[j]/100*x,0));
+ const nr=w.map((_,j)=>Math.sqrt(col(j).reduce((s,x)=>s+x*x,0))||1);
+ const Y=X.map(r=>r.map((x,j)=>w[j]/100*x/nr[j])),yc=j=>Y.map(r=>r[j]);
+ const sip=w.map((_,j)=>types[j]==="cost"?Math.min(...yc(j)):Math.max(...yc(j)));
+ const sin=w.map((_,j)=>types[j]==="cost"?Math.max(...yc(j)):Math.min(...yc(j)));
+ const Dp=Y.map(r=>Math.sqrt(r.reduce((s,v,j)=>s+(v-sip[j])**2,0))),Dn=Y.map(r=>Math.sqrt(r.reduce((s,v,j)=>s+(v-sin[j])**2,0)));
+ const CC=Dp.map((p,i)=>Dn[i]/((p+Dn[i])||1));
+ const CS=V.map((v,i)=>a*v+(1-a)*CC[i]);
+ const rk=A=>{const o=A.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=[];o.forEach((p,k)=>r[p[1]]=k+1);return r};
+ const rS=rk(V),rT=rk(CC),rF=rk(CS),sd2=rS.reduce((s,r,i)=>s+(r-rT[i])**2,0);
+ return{V,CC,CS,rS,rT,rF,rs:n>1?1-6*sd2/(n*(n*n-1)):1,rm,Y,sip,sin,Dp,Dn,mx,mn,nr,sd2}
+}
+function candidates(){
+ if(!cl)return ds.names.map((_,i)=>i);
+ return cl.cv[0].ix}
+
+/* ---------- UI ---------- */
+function setWeight(i,v){
+ const lo=w.reduce((s,x,j)=>s+(j!==i&&lock[j]?x:0),0);v=Math.min(v,100-lo);
+ const free=w.map((_,j)=>j).filter(j=>j!==i&&!lock[j]),rest=100-lo-v;
+ if(!free.length)v=100-lo;else{const cur=free.reduce((s,j)=>s+w[j],0);free.forEach(j=>w[j]=cur>0?w[j]/cur*rest:rest/free.length)}
+ w[i]=v}
+function buildSliders(){
+ const el=$("sliders");
+ el.innerHTML=ds.cols.map((c,i)=>`<div class="crit"><div class="row1"><span class="nm">${c}</span>
+ <select data-t="${i}" aria-label="Jenis ${c}"><option value="benefit"${types[i]==="benefit"?" selected":""}>Manfaat</option><option value="cost"${types[i]==="cost"?" selected":""}>Biaya</option></select>
+ <label class="lock"><input type="checkbox" data-l="${i}"> kunci</label><span class="val" id="v${i}"></span></div>
+ <input type="range" min="0" max="100" step="0.5" data-w="${i}" aria-label="Bobot ${c}"></div>`).join("");
+ el.oninput=e=>{const i=e.target.dataset.w;if(i!==undefined){setWeight(+i,+e.target.value);sync()}};
+ el.onchange=e=>{const t=e.target.dataset;if(t.l!==undefined)lock[+t.l]=e.target.checked;if(t.t!==undefined){types[+t.t]=e.target.value;recluster(false);render()}};
+}
+function buildPresets(){
+ const m=ds.cols.length,eq=Array(m).fill(100/m),P={"Sama rata":eq};
+ const ci=types.map((t,i)=>t==="cost"?i:-1).filter(i=>i>=0);
+ if(ci.length&&ci.length<m){const a=ci.map(()=>40/ci.length),b=m-ci.length;P["Fokus indikator biaya"]=types.map((t,i)=>t==="cost"?40/ci.length:60/b)}
+ const pe=$("presets");pe.innerHTML="";
+ Object.keys(P).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>{w=P[k].slice();sync()};pe.appendChild(b)});
+ const r=document.createElement("button");r.textContent="Acak";r.onclick=()=>{const x=w.map(()=>Math.random()+.1),s=x.reduce((a,b)=>a+b,0);w=x.map(v=>v/s*100);sync()};pe.appendChild(r)}
+function sync(){
+ document.querySelectorAll("[data-w]").forEach(s=>{const i=+s.dataset.w;s.value=w[i];$("v"+i).textContent=f(w[i],1)+"%"});
+ $("total").textContent=f(w.reduce((a,b)=>a+b,0),1)+"%";render()}
+function renderKM(){
+ const box=$("km");
+ if(ds.names.length<6){box.innerHTML='<span class="sub">Dataset kecil: semua wilayah langsung diperingkat tanpa K-Means.</span>';return}
+ box.innerHTML=`<label><input type="checkbox" id="kmOn" ${useKM?"checked":""}> Jalankan K-Means dulu (ambil klaster Prioritas Tinggi)</label>`+
+ (useKM?`<div style="margin-top:8px">Jumlah klaster K: <select id="kSel">${Array.from({length:Math.min(7,ds.names.length-1)-1},(_,i)=>`<option ${i+2===K?"selected":""}>${i+2}</option>`).join("")}</select> <span class="sub">disarankan K=${cl&&cl.recK||"?"} (silhouette tertinggi)</span></div>`:"");
+ $("kmOn").onchange=e=>{useKM=e.target.checked;recluster(true);renderKM();render()};
+ if($("kSel"))$("kSel").onchange=e=>{K=+e.target.value;recluster(false);renderKM();render()}}
+function render(){
+ if(!ds)return;renderKM();
+ const ix=candidates(),X=ix.map(i=>ds.X[i]),R=calc(X,w,alpha);
+ const B=calc(X,Array(w.length).fill(100/w.length),.5),ord=ix.map((_,k)=>k).sort((a,b)=>R.rF[a]-R.rF[b]),mxc=Math.max(...R.CS)||1;
+ let chg=0;
+ $("res").innerHTML=ord.map(k=>{const d=B.rF[k]-R.rF[k];if(d)chg++;
+  const dd=d>0?`<span class="d up">▲ ${d}</span>`:d<0?`<span class="d dn">▼ ${-d}</span>`:`<span class="d eq">–</span>`;
+  return `<tr><td>${R.rF[k]}</td><td>${ds.names[ix[k]]}</td><td>${f(R.V[k])}</td><td>${R.rS[k]}</td><td>${f(R.CC[k])}</td><td>${R.rT[k]}${R.rS[k]!==R.rT[k]?'<span class="tag">beda</span>':""}</td><td class="cs"><i style="width:${R.CS[k]/mxc*100}%"></i><span>${f(R.CS[k])}</span></td><td>${dd}</td></tr>`}).join("");
+ $("cnt").textContent=`(${ix.length} wilayah${cl?" dari klaster Prioritas Tinggi":""})`;
+ $("sTop").textContent=ds.names[ix[ord[0]]];$("sRs").textContent=f(R.rs);$("sChg").textContent=chg+" dari "+ix.length;
+ $("verdict").textContent=ix.length<3?"Kandidat terlalu sedikit untuk dibandingkan. Ubah K atau matikan K-Means.":R.rs>=.8?"Peringkat SAW dan TOPSIS masih selaras (r_s ≥ 0,80), sehingga skor gabungan dapat dipakai.":"Peringkat SAW dan TOPSIS berbeda cukup jauh (r_s < 0,80). Periksa bobot dan jenis kriteria sebelum memakai skor gabungan.";
+ renderDash(ix,X,R);
+ const kp=$("kpanel");kp.hidden=!cl;
+ if(cl){
+  const m=ds.cols.length;
+  $("kh").innerHTML="<tr><th style='text-align:left'>Label</th><th>Anggota</th>"+ds.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+  $("kb").innerHTML=cl.cv.map(c=>`<tr><td style="text-align:left;font-weight:600">${c.label}</td><td>${c.ix.length}</td>`+ds.cols.map((_,j)=>`<td>${f(c.ix.reduce((s,i)=>s+ds.X[i][j],0)/(c.ix.length||1),2)}</td>`).join("")+"</tr>").join("");
+  $("ke").innerHTML=cl.ev.map(e=>`<tr style="${e.k===K?"font-weight:700;color:var(--acc)":""}"><td>${e.k}</td><td>${f(e.wc)}</td><td>${e.s==null?"–":f(e.s)}</td></tr>`).join("")}
+}
+function buildData(){
+ $("dh").innerHTML="<tr><th style='text-align:left'>Wilayah</th>"+ds.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+ $("db").innerHTML=ds.names.map((n,i)=>`<tr><td style="text-align:left;font-weight:500;color:inherit">${n}</td>`+ds.X[i].map((x,j)=>`<td><input type="number" step="any" value="${x}" data-r="${i}" data-c="${j}"></td>`).join("")+"</tr>").join("");
+ $("db").oninput=e=>{const t=e.target,v=parseFloat(t.value);if(t.dataset.r!==undefined&&v>0){ds.X[+t.dataset.r][+t.dataset.c]=v;clearTimeout(window._t);window._t=setTimeout(()=>{recluster(false);render()},250)}}}
+
+/* ---------- tema & tab ---------- */
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("spk-theme",t)}catch(e){}["theme","theme2","theme3"].forEach(id=>$(id).textContent=t==="dark"?"☀ Tema terang":"☾ Tema gelap")}
+["theme","theme2","theme3"].forEach(id=>$(id).onclick=()=>applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"));
+applyTheme(document.documentElement.getAttribute("data-theme")||"light");
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ ["dash","rank","data"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.tab)});
+
+/* ---------- dashboard tahapan ---------- */
+let exK=-1;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function tbl(h,rows,cls=""){return `<div class="wrap mxs"><table class="dt ${cls}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.tot?"tot":""}">${(r.tot?r.c:r).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function bars(items,fmt,mx){mx=mx||Math.max(...items.map(i=>i[1]))||1;return `<div class="bars">${items.map(i=>`<div class="b"><span>${esc(i[0])}</span><span><i style="width:${Math.max(1,i[1]/mx*100)}%"></i></span><span>${fmt(i[1])}</span></div>`).join("")}</div>`}
+function lineSVG(v,lab,hi,title,fmt){
+ const W=300,H=150,p=30,ok=v.filter(x=>x!=null),mx=Math.max(...ok),mn=Math.min(...ok);
+ const X=i=>p+i*(W-2*p)/Math.max(1,v.length-1),Y=x=>H-p-(mx>mn?(x-mn)/(mx-mn):.5)*(H-2*p);
+ const pts=v.map((x,i)=>x==null?null:[X(i),Y(x)]);
+ const path=pts.filter(Boolean).map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+ return `<div><div class="sub" style="margin:0">${title}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}"><path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2"/>${pts.map((q,i)=>q?`<circle cx="${q[0]}" cy="${q[1]}" r="${i===hi?6:3.5}" fill="${i===hi?"var(--acc2)":"var(--acc)"}"/><text x="${q[0]}" y="${H-8}" text-anchor="middle">${lab[i]}</text>`:"").join("")}<text x="2" y="12">${fmt(mx)}</text><text x="2" y="${H-p+4}">${fmt(mn)}</text></svg></div>`}
+function outl(X){const n=X.length;return ds.cols.map((_,j)=>{const c=X.map(r=>r[j]).sort((a,b)=>a-b),q=p=>{const i=(n-1)*p,l=Math.floor(i);return c[l]+(c[Math.min(l+1,n-1)]-c[l])*(i-l)};
+ const iq=q(.75)-q(.25),lo=q(.25)-1.5*iq,hi=q(.75)+1.5*iq;return{mn:c[0],mx:c[n-1],avg:c.reduce((a,b)=>a+b,0)/n,lo,hi,cnt:c.filter(v=>v<lo||v>hi).length}})}
+const st=(n,t,d,b)=>`<div class="panel stage" id="st${n}"><div class="sh"><span class="sn">${n}</span><h2>${t}</h2></div><p class="sub">${d}</p>${b}</div>`;
+
+function renderDash(ix,X,R){
+ const m=w.length,n=ix.length,N=ds.names.length,nm=k=>esc(ds.names[ix[k]]),code=j=>`<span title="${esc(ds.cols[j])}">C${j+1}</span>`;
+ if(exK<0||exK>=n)exK=R.rF.indexOf(1);
+ const k=exK,x=X[k],ord=R.rF.map((_,i)=>i).sort((a,b)=>R.rF[a]-R.rF[b]),O=outl(ds.X),Z=prep(ds.X);
+ const legend=`<div class="chips">${ds.cols.map((c,j)=>`<span>C${j+1} = ${esc(c)}</span>`).join("")}</div>`;
+ const exsel=`<div class="exsel">Contoh perhitungan untuk: <select id="exSel">${ix.map((_,i)=>`<option value="${i}"${i===k?" selected":""}>${nm(i)}</option>`).join("")}</select></div>`;
+ let h="";
+ // ringkasan
+ h+=`<div class="kpi"><div class="stat"><b>${N}</b><span>Wilayah dalam dataset</span></div><div class="stat"><b>${m}</b><span>Kriteria</span></div><div class="stat"><b>${cl?K:"–"}</b><span>Klaster K-Means</span></div><div class="stat"><b>${n}</b><span>Kandidat diperingkat</span></div><div class="stat"><b>${f(R.rs)}</b><span>Spearman SAW–TOPSIS</span></div><div class="stat"><b style="font-size:16px">${nm(ord[0])}</b><span>Prioritas 1</span></div></div>`;
+ h+=`<div class="flow">${["Dataset","Praproses","K-Means","Kandidat","SAW","TOPSIS","Rekonsiliasi","Hasil"].map((t,i)=>`${i?"<em>→</em>":""}<button data-go="st${i+1}" class="${i===2&&!cl?"skip":""}">${i+1}. ${t}</button>`).join("")}</div>`;
+ // 1 dataset
+ h+=st(1,"Dataset dan kriteria",`${N} wilayah dibaca dari file, dengan ${m} kriteria. Jenis Manfaat berarti makin besar makin baik, Biaya berarti makin kecil makin baik. Bobot diatur lewat slider di kiri.`,
+  tbl(["Kriteria","Jenis","Bobot","Min","Maks","Rata-rata"],ds.cols.map((c,j)=>[`C${j+1} ${esc(c)}`,types[j]==="cost"?"Biaya":"Manfaat",f(w[j],1)+"%",f(O[j].mn,2),f(O[j].mx,2),f(O[j].avg,2)])));
+ // 2 praproses
+ h+=st(2,"Praproses data","Nilai ekstrem dipotong pada batas IQR (winsorization), lalu setiap kolom diubah ke skala 0–1 agar satuan besar seperti PDRB tidak mendominasi jarak K-Means. Tahap ini hanya dipakai untuk klasterisasi. SAW dan TOPSIS memakai nilai asli.",
+  `<div class="fx">Batas bawah = Q1 − 1,5×IQR  |  Batas atas = Q3 + 1,5×IQR<br>x′ = (x − x<sub>min</sub>) / (x<sub>maks</sub> − x<sub>min</sub>)</div>`+
+  tbl(["Kriteria","Batas bawah","Batas atas","Jumlah outlier"],ds.cols.map((c,j)=>[`C${j+1} ${esc(c)}`,f(O[j].lo,2),f(O[j].hi,2),O[j].cnt]))+
+  `<p class="sub" style="margin-top:10px">Contoh hasil normalisasi (5 baris pertama):</p>`+tbl(["Wilayah",...ds.cols.map((_,j)=>code(j))],Z.slice(0,5).map((r,i)=>[esc(ds.names[i]),...r.map(v=>f(v,3))]))+legend);
+ // 3 kmeans
+ if(cl){const ks=cl.ev.map(e=>e.k);
+  h+=st(3,"Klasterisasi K-Means",`Jumlah klaster dipilih lewat metode Elbow (WCSS) dan Silhouette. Sekarang K = ${K}. Klaster dengan skor kerentanan rata-rata tertinggi diberi label Prioritas Tinggi dan menjadi kandidat.`,
+   `<div class="fx">d(x, μ) = √ Σ (x<sub>j</sub> − μ<sub>j</sub>)²  |  inisialisasi K-Means++, 10 kali ulang, dipilih WCSS terkecil</div><div class="charts">${lineSVG(cl.ev.map(e=>e.wc),ks,K-1,"WCSS (Elbow)",v=>f(v,1))}${lineSVG(cl.ev.map(e=>e.s),ks,K-1,"Silhouette Score",v=>f(v,2))}</div>`+
+   bars(cl.cv.map(c=>[c.label+" ("+c.ix.length+")",c.ix.length]),v=>v+" wil."));
+ }else h+=st(3,"Klasterisasi K-Means","Dilewati. Semua wilayah langsung diperingkat. Aktifkan K-Means di panel bobot jika dataset cukup besar (minimal 6 baris).","");
+ // 4 kandidat
+ h+=st(4,"Penentuan kandidat",cl?`Wilayah pada klaster Prioritas Tinggi disaring menjadi himpunan kandidat S, sebanyak ${n} dari ${N} wilayah.`:`Tanpa K-Means, seluruh ${n} wilayah menjadi kandidat.`,`<div class="chips">${ix.map((_,i)=>`<span>${nm(i)}</span>`).join("")}</div>`);
+ // 5 SAW
+ h+=st(5,"Perhitungan SAW","Setiap nilai dinormalisasi terhadap nilai terbaik kolomnya, lalu dikalikan bobot dan dijumlahkan. V terendah berarti paling rentan, jadi prioritas 1.",
+  `<div class="fx">Manfaat: r = x / maks  |  Biaya: r = min / x<br>V = Σ (w × r)</div>${exsel}`+
+  tbl(["Kriteria","Jenis","Nilai x","Rumus","r","Bobot w","w × r"],[...ds.cols.map((c,j)=>[`C${j+1} ${esc(c)}`,types[j]==="cost"?"Biaya":"Manfaat",f(x[j],2),types[j]==="cost"?`${f(R.mn[j],2)} / ${f(x[j],2)}`:`${f(x[j],2)} / ${f(R.mx[j],2)}`,f(R.rm[k][j],4),f(w[j]/100,3),f(w[j]/100*R.rm[k][j],4)]),{tot:1,c:["Total V","","","","",f(w.reduce((a,b)=>a+b,0)/100,3),f(R.V[k],4)]}])+
+  `<p class="sub" style="margin-top:10px">Matriks ternormalisasi r untuk semua kandidat (urut peringkat SAW):</p>`+
+  tbl(["Wilayah",...ds.cols.map((_,j)=>code(j)),"V","Rank"],[...ord].sort((a,b)=>R.rS[a]-R.rS[b]).map(i=>[nm(i),...R.rm[i].map(v=>f(v,3)),f(R.V[i],3),R.rS[i]]))+legend);
+ // 6 TOPSIS
+ h+=st(6,"Perhitungan TOPSIS","Nilai dinormalisasi vektor, dibobot, lalu dihitung jaraknya ke solusi ideal positif (terbaik) dan negatif (terburuk). CC kecil berarti jauh dari ideal sejahtera, jadi prioritas.",
+  `<div class="fx">r = x / √Σx²  |  v = w × r<br>D⁺ = √Σ(v − SIP)²  |  D⁻ = √Σ(v − SIN)²  |  CC = D⁻ / (D⁺ + D⁻)</div>${exsel.replace('id="exSel"','id="exSel2"')}`+
+  tbl(["Kriteria","Nilai x","r","v = w×r","SIP","SIN","(v−SIP)²","(v−SIN)²"],[...ds.cols.map((c,j)=>{const r=x[j]/R.nr[j],v=R.Y[k][j];return[`C${j+1} ${esc(c)}`,f(x[j],2),f(r,4),f(v,4),f(R.sip[j],4),f(R.sin[j],4),f((v-R.sip[j])**2,5),f((v-R.sin[j])**2,5)]}),{tot:1,c:["Jumlah","","","","","",f(R.Dp[k]**2,5),f(R.Dn[k]**2,5)]},{tot:1,c:["Akar jumlah","","","","","",`D⁺ = ${f(R.Dp[k],4)}`,`D⁻ = ${f(R.Dn[k],4)}`]}])+
+  `<div class="fx">CC = ${f(R.Dn[k],4)} / (${f(R.Dp[k],4)} + ${f(R.Dn[k],4)}) = <b>${f(R.CC[k],4)}</b></div>`+
+  `<p class="sub">Matriks terbobot v untuk semua kandidat (urut peringkat TOPSIS):</p>`+
+  tbl(["Wilayah",...ds.cols.map((_,j)=>code(j)),"D⁺","D⁻","CC","Rank"],[{tot:0,c:0},...[]].slice(1).concat([["<i>SIP</i>",...R.sip.map(v=>f(v,3)),"","","",""],["<i>SIN</i>",...R.sin.map(v=>f(v,3)),"","","",""]],[...ord].sort((a,b)=>R.rT[a]-R.rT[b]).map(i=>[nm(i),...R.Y[i].map(v=>f(v,3)),f(R.Dp[i],3),f(R.Dn[i],3),f(R.CC[i],3),R.rT[i]]))));
+ // 7 rekonsiliasi
+ const t1=ord[0];
+ h+=st(7,"Rekonsiliasi SAW dan TOPSIS","Kesesuaian dua peringkat diukur dengan korelasi Spearman. Jika r_s ≥ 0,80 kedua metode dianggap konsisten, lalu skor gabungan CS dihitung dengan bobot α.",
+  `<div class="fx">r<sub>s</sub> = 1 − 6 Σd² / (n(n²−1)) = 1 − 6 × ${R.sd2} / (${n} × ${n*n-1}) = <b>${f(R.rs)}</b><br>CS = α × V + (1 − α) × CC<br>Contoh ${nm(t1)}: ${f(alpha,2)} × ${f(R.V[t1],4)} + ${f(1-alpha,2)} × ${f(R.CC[t1],4)} = <b>${f(R.CS[t1],4)}</b></div>`+
+  tbl(["Wilayah","Rank SAW","Rank TOPSIS","d","d²","V","CC","CS"],ord.map(i=>[nm(i),R.rS[i],R.rT[i],R.rS[i]-R.rT[i],(R.rS[i]-R.rT[i])**2,f(R.V[i],3),f(R.CC[i],3),f(R.CS[i],3)])));
+ // 8 hasil
+ h+=st(8,"Hasil akhir",`Urutan prioritas berdasarkan CS terendah. Wilayah teratas: ${nm(ord[0])}${n>1?", "+nm(ord[1]):""}${n>2?", "+nm(ord[2]):""}.`,
+  `<p class="sub" style="margin-bottom:4px">Skor gabungan CS (lebih rendah = lebih prioritas)</p>`+bars(ord.map(i=>[R.rF[i]+". "+ds.names[ix[i]],R.CS[i]]),v=>f(v,3))+
+  `<p class="sub" style="margin:14px 0 4px">Bobot kriteria yang dipakai</p>`+bars(ds.cols.map((c,j)=>["C"+(j+1)+" "+c,w[j]]),v=>f(v,1)+"%",100));
+ $("dash").innerHTML=h;
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const e=$(b.dataset.go);if(e)e.scrollIntoView({behavior:"smooth"})});
+ ["exSel","exSel2"].forEach(id=>{const e=$(id);if(e)e.onchange=ev=>{exK=+ev.target.value;render()}});
+}
+
+$("alpha").oninput=e=>{alpha=e.target.value/100;$("aval").textContent=f(alpha,2);render()};
+
+/* ---------- beranda ---------- */
+
+function showApp(){$("home").hidden=true;$("app").hidden=false;window.scrollTo(0,0)}
+function showHome(){$("app").hidden=true;$("home").hidden=false}
+["goTop","goMain","goNav","goEnd"].forEach(id=>$(id).onclick=showApp);
+["goSample","goEnd2"].forEach(id=>$(id).onclick=()=>{showApp();$("sample").click()});
+$("homeBtn").onclick=showHome;
+(function(){const T=11,e=$("cnum"),b=$("cbar");
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){e.textContent=T;b.style.width=T/38*100+"%";return}
+ const t0=performance.now();b.style.width=T/38*100+"%";
+ (function tick(t){const p=Math.min(1,(t-t0)/1300);e.textContent=Math.round(T*p);if(p<1)requestAnimationFrame(tick)})(t0)})();
+
+</script>
+</body>
+</html>
